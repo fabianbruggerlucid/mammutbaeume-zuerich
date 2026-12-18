@@ -677,7 +677,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 .zoomb button{appearance:none;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:17px;line-height:1;width:32px;height:31px;cursor:pointer;border-bottom:1px solid #24271f}
 .zoomb button:last-child{border-bottom:0}
 .zoomb button:hover{background:#262a21}
-.bases{display:flex;flex-direction:column;background:#181a16;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.55);height:62px}
+.bases{display:flex;flex-direction:column;background:#181a16;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .bases button{appearance:none;border:0;background:transparent;color:#8d9482;font-family:inherit;font-size:11px;line-height:1;flex:1;padding:0 11px;cursor:pointer;border-bottom:1px solid #24271f;text-align:left;white-space:nowrap}
 .bases button:last-child{border-bottom:0}
 .bases button:hover{background:#23261e;color:var(--ink)}
@@ -755,8 +755,11 @@ footer p{margin:6px 0 0;font-size:10px;line-height:1.4}
 .pg{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;margin-bottom:9px}
 .pg dt{color:var(--mut)}.pg dd{margin:0;font-variant-numeric:tabular-nums}
 .pl{display:flex;gap:6px;flex-wrap:wrap}
+.svd{margin-bottom:8px}.svd summary{cursor:pointer;list-style:none;color:#9ec06a;font-size:11px;padding:2px 0}
+.svd summary::-webkit-details-marker{display:none}.svd summary::before{content:'▸ '}
+.svd[open] summary::before{content:'▾ '}
 .pl a{font-size:11px;text-decoration:none;color:var(--ink);background:#2b2f26;border:1px solid var(--line);border-radius:5px;padding:4px 8px}
-.sv{width:100%;height:170px;border:0;border-radius:6px;margin-bottom:8px;background:#222;display:block}
+.sv{width:100%;height:150px;border:0;border-radius:6px;margin-bottom:8px;background:#222;display:block}
 @media(max-width:820px){#wrap{flex-direction:column}#side{width:100%;flex:0 0 auto;max-height:46%}#map{flex:1}}
 </style></head><body>
 <div id="wrap"><div id="side">
@@ -838,7 +841,7 @@ probe.onload=()=>{TILES=true; map.removeLayer(BAKED);
  document.getElementById('bgnote').textContent='Hintergrund: swisstopo-Kacheln, Luftbild voreingestellt.';};
 probe.onerror=()=>{
  const d=document.getElementById('bases');
- d.style.height='auto'; d.innerHTML='<button type="button" class="on">Landeskarte</button>';
+ d.innerHTML='<button type="button" class="on">Landeskarte</button>';
  document.getElementById('bgnote').textContent='Hier ist die Landeskarte als Bild eingebettet, weil diese Seite keine Kacheln laden darf.';};
 probe.src='https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/10/536/358.jpeg';
 
@@ -848,7 +851,7 @@ function popup(t){
   fabian:'eigener Fund',osm:'OpenStreetMap',schlieren:'Bauminventar Schlieren (Standort ca.)'}[t.src];
  return '<div class="pt">'+(t.name||t.id)+'</div>'
   +'<div class="pq">'+(t.q||'')+(t.sorte?' &middot; Sorte &rsquo;'+t.sorte+'&rsquo;':'')+'</div>'
-  +(TILES?'<iframe class="sv" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=&layer=c&source=outdoor&cbll='+t.lat+','+t.lon+'&cbp=12,0,0,0,0&output=svembed"></iframe>':'')
+  +(TILES?'<details class="svd"><summary>Street-View-Vorschau</summary><iframe class="sv" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=&layer=c&source=outdoor&cbll='+t.lat+','+t.lon+'&cbp=12,0,0,0,0&output=svembed"></iframe></details>':'')
   +'<dl class="pg">'
    +g('Krone gemessen', t.gem!=null?('<b>'+t.gem.toFixed(1)+' m</b>'):(t.off?'im Luftbild nicht gefunden':null))
    +g('Höhe', t.hoe?(t.hoe+' m'+(t.hgem?' (gemessen)':' (LiDAR)')):null)
@@ -970,7 +973,7 @@ function closeRing(){if(ring){map.removeLayer(ring);map.removeLayer(ringHandle);
 function handleLL(la,lo,r){const dlon=r/(111320*Math.cos(la*Math.PI/180));return [la,lo+dlon];}
 function openRing(i){closeRing();const p=PINS[i];if(!p)return;ringIdx=i;
  if(!p.r)p.r=5;
- ring=L.circle([p.la,p.lo],{radius:p.r,color:'#ffd166',weight:2,dashArray:'5 4',
+ ring=L.circle([p.la,p.lo],{radius:p.r,color:'#ffd166',weight:2.5,dashArray:'6 4',
   fillColor:'#ffd166',fillOpacity:.10,interactive:false}).addTo(map);
  ringHandle=L.marker(handleLL(p.la,p.lo,p.r),{draggable:true,
   icon:L.divIcon({className:'',html:'<div class="rhandle"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(map);
