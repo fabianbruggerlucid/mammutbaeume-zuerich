@@ -670,6 +670,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 #wrap{display:flex;height:100%}
 #side{width:350px;flex:0 0 350px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 #map{flex:1;min-width:0;background:#15180f}
+.leaflet-control-layers-toggle{background-image:none !important;width:auto !important;height:auto !important;
+ padding:6px 11px !important;line-height:1.2;font-size:12px;color:var(--ink);white-space:nowrap}
+.leaflet-control-layers-toggle::after{content:'Karte'}
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}
 .leaflet-control-layers{background:#181a16 !important;color:var(--ink);border:1px solid var(--line) !important;border-radius:7px !important;box-shadow:0 2px 10px rgba(0,0,0,.5) !important;padding:7px 10px !important;font-size:12px}
 .leaflet-control-layers label{display:flex;align-items:center;gap:7px;margin:2px 0;cursor:pointer;white-space:nowrap}
 .leaflet-control-layers input{accent-color:#8aa84a;margin:0}
@@ -698,6 +702,7 @@ input,select{width:100%;background:#1f221d;border:1px solid var(--line);color:va
 #pins .pr{display:flex;justify-content:space-between;gap:8px;padding:5px 16px;font-size:11.5px;border-top:1px solid #1f221d}
 #pins .pr b{font-weight:500;font-variant-numeric:tabular-nums}
 #pins .pr span{color:var(--mut);cursor:pointer}
+#pins .pr a.pf{color:#9ec06a;text-decoration:none;margin-right:8px}
 .mepin{width:14px;height:14px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 0 0 2px rgba(59,130,246,.4)}
 .newpin{width:16px;height:16px;border-radius:50%;background:#e4572e;border:2px solid #fff;
  box-shadow:0 1px 4px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
@@ -883,6 +888,7 @@ document.getElementById('btnLoc').onclick=function(){
 };
 
 /* ---- eigene Pins ---- */
+const FORM='https://airtable.com/appwvaHmUZj6Ctz5r/pagxKD22y1Urum8pN/form';
 let PINS=[]; try{PINS=JSON.parse(localStorage.getItem('mammutPins')||'[]');}catch(e){PINS=[];}
 let pinMode=false; const pinLayer=L.layerGroup().addTo(map);
 const btnPin=document.getElementById('btnPin');
@@ -898,14 +904,18 @@ function drawPins(){
  pinLayer.clearLayers();
  PINS.forEach((p,i)=>L.marker([p.la,p.lo],{icon:L.divIcon({className:'',
    html:'<div class="newpin">'+(i+1)+'</div>',iconSize:[16,16],iconAnchor:[8,8]})})
-  .bindPopup('<b>Neuer Baum '+(i+1)+'</b><br>'+p.la.toFixed(6)+', '+p.lo.toFixed(6))
+  .bindPopup('<b>Neuer Baum '+(i+1)+'</b><br>'+p.la.toFixed(6)+', '+p.lo.toFixed(6)
+   +'<br><a target="_blank" rel="noopener" href="'+FORM+'?prefill_Breitengrad='+p.la.toFixed(6)
+   +'&prefill_L%C3%A4ngengrad='+p.lo.toFixed(6)+'&prefill_Quelle=Eigener+Fund">In Airtable eintragen</a>')
   .addTo(pinLayer));
  const box=document.getElementById('pins');
  if(!PINS.length){box.innerHTML='';return;}
  box.innerHTML='<div class="ph"><span>Eigene Pins ('+PINS.length+')</span>'
   +'<span><a id="pinCopy">kopieren</a> &nbsp; <a id="pinClear">leeren</a></span></div>'
   +PINS.map((p,i)=>'<div class="pr"><b>'+(i+1)+'. '+p.la.toFixed(6)+', '+p.lo.toFixed(6)
-   +'</b><span data-i="'+i+'">entfernen</span></div>').join('');
+   +'</b><span><a class="pf" target="_blank" rel="noopener" href="'+FORM
+   +'?prefill_Breitengrad='+p.la.toFixed(6)+'&prefill_L%C3%A4ngengrad='+p.lo.toFixed(6)
+   +'&prefill_Quelle=Eigener+Fund">eintragen</a> <span data-i="'+i+'">entfernen</span></span></div>').join('');
  box.querySelectorAll('.pr span').forEach(el=>el.onclick=()=>delPin(+el.dataset.i));
  document.getElementById('pinCopy').onclick=()=>{
   const txt=PINS.map(p=>p.la.toFixed(6)+', '+p.lo.toFixed(6)).join('\n');
