@@ -907,11 +907,15 @@ btnPin.onclick=()=>{pinMode=!pinMode;btnPin.classList.toggle('on',pinMode);
 map.on('click',e=>{if(pinMode){addPin(e.latlng.lat,e.latlng.lng);
  pinMode=false;btnPin.classList.remove('on');btnPin.textContent='Baum setzen';map.getContainer().style.cursor='';}});
 function pinLinks(p){const la=p.la.toFixed(6),lo=p.lo.toFixed(6);
+ const q=FORM+'?prefill_Standort=Pin+'+la+'%2C+'+lo+'&hide_Standort=true'
+  +'&prefill_Breitengrad='+la+'&hide_Breitengrad=true'
+  +'&prefill_L%C3%A4ngengrad='+lo+'&hide_L%C3%A4ngengrad=true'
+  +'&prefill_Quelle=Eigener+Fund&hide_Quelle=true'
+  +'&hide_Quartier=true&hide_Krone+gemessen+(m)=true&hide_Foto=true&hide_Notiz=true';
  return '<a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='
   +la+','+lo+'&source=outdoor">Street View</a>'
  +' &middot; <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+la+','+lo+'">Luftbild</a>'
- +' &middot; <a target="_blank" rel="noopener" href="'+FORM+'?prefill_Breitengrad='+la
-  +'&prefill_L%C3%A4ngengrad='+lo+'&prefill_Quelle=Eigener+Fund"><b>eintragen</b></a>';}
+ +' &middot; <a target="_blank" rel="noopener" href="'+q+'"><b>eintragen</b></a>';}
 function savePins(){try{localStorage.setItem('mammutPins',JSON.stringify(PINS));}catch(e){}}
 function addPin(la,lo){PINS.push({la:+la.toFixed(6),lo:+lo.toFixed(6),t:Date.now()});savePins();drawPins();
  const last=pinLayer.getLayers()[PINS.length-1]; if(last) last.openPopup();}
