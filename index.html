@@ -902,6 +902,14 @@ document.getElementById('btnLoc').onclick=function(){
 /* ---- eigene Pins ---- */
 const FORM='https://airtable.com/appwvaHmUZj6Ctz5r/pagxKD22y1Urum8pN/form';
 let PINS=[]; try{PINS=JSON.parse(localStorage.getItem('mammutPins')||'[]');}catch(e){PINS=[];}
+// Pins, die inzwischen im Register sind, verschwinden beim naechsten Laden von selbst
+const PIN_TOL=18; // Meter
+function nearTree(la,lo){const f=Math.cos(la*Math.PI/180);
+ for(let i=0;i<T.length;i++){const dy=(T[i].lat-la)*111320, dx=(T[i].lon-lo)*111320*f;
+  if(dx*dx+dy*dy < PIN_TOL*PIN_TOL) return true;} return false;}
+(function(){const before=PINS.length; PINS=PINS.filter(p=>!nearTree(p.la,p.lo));
+ if(PINS.length!==before){try{localStorage.setItem('mammutPins',JSON.stringify(PINS));}catch(e){}
+  window.__pinsDone=before-PINS.length;}})();
 let pinMode=false; const pinLayer=L.layerGroup().addTo(map);
 const btnPin=document.getElementById('btnPin');
 btnPin.onclick=()=>{pinMode=!pinMode;btnPin.classList.toggle('on',pinMode);
@@ -931,8 +939,10 @@ function drawPins(){
    +'<br>'+pinLinks(p))
   .addTo(pinLayer));
  const box=document.getElementById('pins');
- if(!PINS.length){box.innerHTML='';return;}
- box.innerHTML='<div class="ph"><span>Eigene Pins ('+PINS.length+')</span>'
+ const done=window.__pinsDone||0;
+ const doneHtml=done?'<div class="pr" style="opacity:.7">'+done+' Pin'+(done>1?'s':'')+' ist jetzt im Register und wird als Baum angezeigt.</div>':'';
+ if(!PINS.length){box.innerHTML=doneHtml;return;}
+ box.innerHTML=doneHtml+'<div class="ph"><span>Eigene Pins ('+PINS.length+')</span>'
   +'<span><a id="pinCopy">kopieren</a> &nbsp; <a id="pinClear">leeren</a></span></div>'
   +PINS.map((p,i)=>'<div class="pr"><b>'+(i+1)+'. '+p.la.toFixed(6)+', '+p.lo.toFixed(6)
    +'</b><span class="pl">'+pinLinks(p)+' <span data-i="'+i+'">x</span></span></div>').join('');
