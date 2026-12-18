@@ -982,20 +982,26 @@ function openRing(i){closeRing();const p=PINS[i];if(!p)return;ringIdx=i;
  show();
  ringHandle.on('drag',()=>{let r=map.distance([p.la,p.lo],ringHandle.getLatLng());
   r=Math.max(0.5,Math.min(25,Math.round(r*10)/10));p.r=r;ring.setRadius(r);show();});
- ringHandle.on('dragend',()=>{ringHandle.setLatLng(handleLL(p.la,p.lo,p.r));savePins();drawPins(true);
-  const m=pinLayer.getLayers()[ringIdx]; if(m)m.openPopup();});
- if(map.getZoom()<19)map.setView([p.la,p.lo],19);
- const m=pinLayer.getLayers()[i]; if(m)m.openPopup();}
+ ringHandle.on('dragstart',()=>map.closePopup());
+ ringHandle.on('dragend',()=>{ringHandle.setLatLng(handleLL(p.la,p.lo,p.r));savePins();
+  const keep=ringIdx; drawPins(); ringIdx=keep;});
+ if(map.getZoom()<19)map.setView([p.la,p.lo],19);}
 function drawPins(){
  pinLayer.clearLayers();
- PINS.forEach((p,i)=>{const mk=L.marker([p.la,p.lo],{icon:L.divIcon({className:'',
+ PINS.forEach((p,i)=>{const mk=L.marker([p.la,p.lo],{draggable:true,autoPan:true,icon:L.divIcon({className:'',
    html:'<div class="newpin">'+(i+1)+'</div>',iconSize:[16,16],iconAnchor:[8,8]})})
   .bindPopup('<b>Neuer Baum '+(i+1)+'</b><br>'+p.la.toFixed(6)+', '+p.lo.toFixed(6)
    +(p.r?('<br>Krone <b>'+(2*p.r).toFixed(1)+' m</b>'):'')
    +'<br>'+pinLinks(p)
    +'<br><a href="#" class="pdel" data-i="'+i+'" style="color:#e4572e">Pin löschen</a>')
   .addTo(pinLayer);
-  mk.on('click',()=>{if(ringIdx===i){delPin(i);}else{openRing(i);}});});
+  mk.on('click',()=>{if(ringIdx!==i)openRing(i);});
+  mk.on('dragstart',()=>{map.closePopup();if(ringIdx!==i)openRing(i);});
+  mk.on('drag',()=>{const ll=mk.getLatLng();
+   if(ring){ring.setLatLng(ll);} if(ringHandle){ringHandle.setLatLng(handleLL(ll.lat,ll.lng,p.r||5));}});
+  mk.on('dragend',()=>{const ll=mk.getLatLng();
+   p.la=+ll.lat.toFixed(6); p.lo=+ll.lng.toFixed(6); savePins();
+   const keep=i; drawPins(); openRing(keep);});});
  const box=document.getElementById('pins');
  const done=window.__pinsDone||0;
  const doneHtml=done?'<div class="pr" style="opacity:.7">'+done+' Pin'+(done>1?'s':'')+' ist jetzt im Register und wird als Baum angezeigt.</div>':'';
