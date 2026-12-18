@@ -708,7 +708,7 @@ input,select{width:100%;background:#1f221d;border:1px solid var(--line);color:va
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:var(--mut);line-height:1.5}
 .legend b{flex:0 0 100%;color:#aab09c;font-weight:500;font-size:10.5px;letter-spacing:.02em}
 .legend span{display:inline-flex;align-items:center;white-space:nowrap}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.legend i{display:inline-block;border-radius:50%;margin-right:5px;flex:0 0 auto}
 .chipshead{font-size:10px;color:#6c7263;text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
 #list{flex:1;overflow-y:auto}
 .row{padding:8px 16px;border-bottom:1px solid #1f221d;cursor:pointer;display:flex;gap:9px;align-items:flex-start}
@@ -743,7 +743,7 @@ footer p{margin:6px 0 0;font-size:10px;line-height:1.4}
  <div class="kpi"><b id="k3">0</b><span>gemessen</span></div></div>
 <div class="ctrl">
  <input type="search" id="q" placeholder="Suche Strasse, Quartier, Nummer">
- <div class="legend"><b>Punktfarbe = gemessener Kronendurchmesser</b><span><i style="background:#b5451f"></i>ab 14 m</span><span><i style="background:#c98a2b"></i>11 bis 14 m</span><span><i style="background:#8aa84a"></i>7 bis 11 m</span><span><i style="background:#4f8fa8"></i>unter 7 m</span><span><i style="background:#7a6fa8"></i>noch nicht gemessen</span><span><i style="background:#5a5f52"></i>im Luftbild nicht gefunden</span></div><div class="chipshead">Quelle filtern</div><div class="chips" id="srcChips"></div>
+ <div class="legend"><b>Punktgrösse = gemessener Kronendurchmesser</b><span><i style="width:17px;height:17px;background:#9bd45e"></i>15 m</span><span><i style="width:12px;height:12px;background:#9bd45e"></i>10 m</span><span><i style="width:8px;height:8px;background:#9bd45e"></i>5 m</span><span><i style="width:10px;height:10px;background:transparent;border:1.5px solid #7f8a72"></i>noch nicht gemessen</span><span><i style="width:7px;height:7px;background:#5a5f52"></i>nicht gefunden</span></div><div class="chipshead">Quelle filtern</div><div class="chips" id="srcChips"></div>
  <div class="tools"><button id="btnLoc" type="button">Mein Standort</button><button id="btnPin" type="button">Baum setzen</button></div>
  <select id="sort">
   <option value="gem">Sortieren: grösste gemessene Krone</option>
@@ -766,13 +766,12 @@ const T=`UET-39|47.360110|8.479540|Mammutbaum-Allee Uetliberg|Schwendenholz|1999
  return {id:c[0],lat:+c[1],lon:+c[2],name:c[3],q:c[4],jahr:c[5]?+c[5]:null,
   kst:c[6]?+c[6]:null,hoe:c[7]?+c[7]:null,gem:c[8]?+c[8]:null,src:c[9],sorte:c[10],
   off:c[11]==='1',hgem:c[12]==='1'};});
-const COL=['#b5451f','#c98a2b','#8aa84a','#4f8fa8'];
-function colour(t){ if(t.off) return '#5a5f52';
- if(t.gem!=null) return t.gem>=14?COL[0]:(t.gem>=11?COL[1]:(t.gem>=7?COL[2]:COL[3]));
- return '#7a6fa8';}
-function radius(t){ if(t.off) return 3;
- const v=t.gem!=null?t.gem:(t.hoe?t.hoe*0.55:5);
- return Math.max(4,Math.min(16,3+v*0.85));}
+const C_OK='#9bd45e', C_NONE='#5a5f52', C_UNK='#7f8a72';
+function colour(t){ return t.off?C_NONE:(t.gem!=null?C_OK:C_UNK);}
+function fillOp(t){ return t.gem!=null?0.85:0.18;}
+function radius(t){ if(t.off) return 3.5;
+ if(t.gem==null) return 5;
+ return Math.max(4,Math.min(17,2.5+t.gem*0.95));}
 function kstTxt(t){return t.kst==null?null:(t.kst===8?'8 m (= keine Angabe)':t.kst+' m');}
 
 const map=L.map('map').setView([47.40,8.58],10.5);
@@ -796,7 +795,7 @@ probe.onload=()=>{TILES=true; map.removeLayer(BAKED);
  const sw=L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg',{maxZoom:19,attribution:'&copy; swisstopo'}).addTo(map);
  const air=L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg',{maxZoom:20,attribution:'&copy; swisstopo'});
  const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'});
- L.control.layers({'Landeskarte':sw,'Luftbild':air,'OpenStreetMap':osm},null,{position:'topright',collapsed:false}).addTo(map);
+ L.control.layers({'Landeskarte':sw,'Luftbild':air,'OpenStreetMap':osm},null,{position:'topright',collapsed:true}).addTo(map);
  document.getElementById('bgnote').textContent='Hintergrund: swisstopo-Kacheln, Luftbild oben rechts umschaltbar.';};
 probe.onerror=()=>{
  const c=L.control({position:'topright'});
@@ -812,7 +811,7 @@ function popup(t){
   fabian:'eigener Fund',osm:'OpenStreetMap',schlieren:'Bauminventar Schlieren (Standort ca.)'}[t.src];
  return '<div class="pt">'+(t.name||t.id)+'</div>'
   +'<div class="pq">'+(t.q||'')+(t.sorte?' &middot; Sorte &rsquo;'+t.sorte+'&rsquo;':'')+'</div>'
-  +(TILES?'<iframe class="sv" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=&layer=c&cbll='+t.lat+','+t.lon+'&cbp=12,0,0,0,0&output=svembed"></iframe>':'')
+  +(TILES?'<iframe class="sv" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=&layer=c&source=outdoor&cbll='+t.lat+','+t.lon+'&cbp=12,0,0,0,0&output=svembed"></iframe>':'')
   +'<dl class="pg">'
    +g('Krone gemessen', t.gem!=null?('<b>'+t.gem.toFixed(1)+' m</b>'):(t.off?'im Luftbild nicht gefunden':null))
    +g('Höhe', t.hoe?(t.hoe+' m'+(t.hgem?' (gemessen)':' (LiDAR)')):null)
@@ -823,13 +822,13 @@ function popup(t){
    +g('Quelle', src)
   +'</dl><div class="pl">'
    +'<a target="_blank" href="https://www.google.com/maps/search/?api=1&query='+t.lat+','+t.lon+'">Karte</a>'
-   +'<a target="_blank" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+t.lat+','+t.lon+'">Street View</a>'
+   +'<a target="_blank" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+t.lat+','+t.lon+'&source=outdoor">Street View</a>'
   +'</div>';
 }
 const layer=L.layerGroup().addTo(map), marks=new Map();
 function draw(items){layer.clearLayers();marks.clear();
  items.forEach(t=>{const m=L.circleMarker([t.lat,t.lon],{radius:radius(t),color:'#0e0f0d',
-  weight:t.off?0.8:1.1,fillColor:colour(t),fillOpacity:t.off?0.4:0.92})
+  weight:t.gem==null?1.4:1.1,fillColor:colour(t),fillOpacity:fillOp(t)})
   .bindPopup(()=>popup(t),{maxWidth:290});m.addTo(layer);marks.set(t,m);});}
 const SRC=[['kataster','Kataster Zürich'],['winterthur','Kataster Winterthur'],
  ['fabian','eigene Funde'],['osm','OpenStreetMap'],
