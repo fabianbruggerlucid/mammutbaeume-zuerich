@@ -670,14 +670,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 #wrap{display:flex;height:100%}
 #side{width:350px;flex:0 0 350px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 #map{flex:1;min-width:0;background:#15180f}
-.leaflet-control-layers-toggle{background-image:none !important;width:auto !important;height:auto !important;
- padding:6px 11px !important;line-height:1.2;font-size:12px;color:var(--ink);white-space:nowrap}
-.leaflet-control-layers-toggle::after{content:'Karte'}
-.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}
-.leaflet-control-layers{background:#181a16 !important;color:var(--ink);border:1px solid var(--line) !important;border-radius:7px !important;box-shadow:0 2px 10px rgba(0,0,0,.5) !important;padding:7px 10px !important;font-size:12px}
-.leaflet-control-layers label{display:flex;align-items:center;gap:7px;margin:2px 0;cursor:pointer;white-space:nowrap}
-.leaflet-control-layers input{accent-color:#8aa84a;margin:0}
-.leaflet-control-layers-base span{display:inline}
+.basesel{display:flex;background:#181a16;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.55);font-family:inherit}
+.basesel button{appearance:none;border:0;background:transparent;color:#8d9482;font-family:inherit;font-size:12px;padding:7px 12px;cursor:pointer;border-right:1px solid #24271f;white-space:nowrap}
+.basesel button:last-child{border-right:0}
+.basesel button:hover{background:#23261e;color:var(--ink)}
+.basesel button.on{background:#3b4a2a;color:#dff0c0}
 .bakednote{background:#181a16;color:var(--mut);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:11px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .bakednote span{color:#6c7263}
 .lbl{color:#7f9bb0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000}
@@ -802,7 +799,17 @@ probe.onload=()=>{TILES=true; map.removeLayer(BAKED);
  const sw=L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg',{maxZoom:19,attribution:'&copy; swisstopo'}).addTo(map);
  const air=L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg',{maxZoom:20,attribution:'&copy; swisstopo'});
  const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'});
- L.control.layers({'Landeskarte':sw,'Luftbild':air,'OpenStreetMap':osm},null,{position:'topright',collapsed:true}).addTo(map);
+ const BASES=[['Karte',sw],['Luftbild',air],['OSM',osm]];
+ const bc=L.control({position:'topleft'});
+ bc.onAdd=function(){const d=L.DomUtil.create('div','basesel');
+  BASES.forEach(function(pair,i){const b=L.DomUtil.create('button','',d);b.type='button';b.textContent=pair[0];
+   if(i===0)b.className='on';
+   L.DomEvent.on(b,'click',function(e){L.DomEvent.stop(e);
+    BASES.forEach(function(q){if(map.hasLayer(q[1]))map.removeLayer(q[1]);});
+    pair[1].addTo(map);
+    Array.prototype.forEach.call(d.children,function(x){x.className='';});b.className='on';});});
+  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d;};
+ bc.addTo(map);
  document.getElementById('bgnote').textContent='Hintergrund: swisstopo-Kacheln, Luftbild oben rechts umschaltbar.';};
 probe.onerror=()=>{
  const c=L.control({position:'topright'});
